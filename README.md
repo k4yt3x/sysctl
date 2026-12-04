@@ -116,22 +116,18 @@ oops=panic
 # Disable merging of slabs of similar sizes
 slab_nomerge
 
-# Fill freed and allocated pages/heap objects with zeros
+# Zero eligible pages and heap objects on free and allocation
 init_on_free=1
 init_on_alloc=1
 
-# Enable page poisoning and page ownership tracking
-page_poison=1
-page_owner=1
+# Enable slab sanity checks and red zones
+slab_debug=FZ
 
-# Enable SLUB sanity checks, red zoning, and poisoning
-slub_debug=FZP
+# Keep %p pointers hashed when slab debugging is enabled
+hash_pointers=always
 
 # Perform usercopy bounds checking
 hardened_usercopy=1
-
-# Force exposed pointers to be hashed
-hash_pointers=always
 
 # Enable page allocator freelist randomization
 page_alloc.shuffle=1
@@ -155,7 +151,7 @@ vsyscall=none
 # Disable the 32-bit vDSO
 vdso32=0
 
-# Disable FineIBT since it is weaker than pure KCFI
+# Use KCFI instead of FineIBT on x86-64 (requires CONFIG_FINEIBT)
 cfi=kcfi
 
 # Mitigates all known CPU vulnerabilities
@@ -171,12 +167,12 @@ pti=on
 Here is the same configuration in a single line suitable for copy-pasting into your bootloader configuration:
 
 ```conf
-oops=panic slab_nomerge init_on_free=1 init_on_alloc=1 page_poison=1 page_owner=1 slub_debug=FZP hardened_usercopy=1 hash_pointers=always page_alloc.shuffle=1 randomize_kstack_offset=on spec_store_bypass_disable=on intel_iommu=on iommu.passthrough=0 iommu.strict=1 vsyscall=none vdso32=0 cfi=kcfi mitigations=auto,nosmt mds=full,nosmt pti=on
+oops=panic slab_nomerge init_on_free=1 init_on_alloc=1 slab_debug=FZ hash_pointers=always hardened_usercopy=1 page_alloc.shuffle=1 randomize_kstack_offset=on spec_store_bypass_disable=on intel_iommu=on iommu.passthrough=0 iommu.strict=1 vsyscall=none vdso32=0 cfi=kcfi mitigations=auto,nosmt mds=full,nosmt pti=on
 ```
 
 You can find more information about these options in [Tails' kernel hardening guide](https://tails.net/contribute/design/kernel_hardening/) and [Linux Kernel Self-Protection Project Recommended Settings](https://kspp.github.io/Recommended_Settings).
 
-Additionally, here are some additional parameters that may be too restrictive for general use, but you may consider adding them depending on your threat model and use case:
+The following options depend on your kernel build, threat model, or diagnostic needs:
 
 ```ini
 # Enable kernel lockdown mode
@@ -194,4 +190,7 @@ security=apparmor
 
 # Completely disable IPv6
 ipv6.disable=1
+
+# Track page allocations for debugging (requires CONFIG_PAGE_OWNER)
+page_owner=1
 ```
